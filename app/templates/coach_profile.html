@@ -505,26 +505,12 @@
         </div>
 
         <ul class="cp-pkg-list">
+          {% for n, price in coach.package_list %}
           <li>
-            <span class="pkg-n">{{ t('1 Session','١ دانیشتن','جلسة واحدة') }}</span>
-            <span class="pkg-p">{{ '{:,.0f}'.format(coach.price_per_hour) }} IQD</span>
+            <span class="pkg-n">{% if n == 1 %}{{ t('1 Session','١ دانیشتن','جلسة واحدة') }}{% else %}{{ n }} {{ t('Sessions','دانیشتن','جلسات' if n <= 10 else 'جلسة') }}{% endif %}</span>
+            <span class="pkg-p">{{ '{:,.0f}'.format(price) }} IQD</span>
           </li>
-          <li>
-            <span class="pkg-n">{{ t('4 Sessions','٤ دانیشتن','4 جلسات') }}</span>
-            <span class="pkg-p">{{ '{:,.0f}'.format(coach.price_per_hour * 3.5) }} IQD</span>
-          </li>
-          <li>
-            <span class="pkg-n">{{ t('6 Sessions','٦ دانیشتن','6 جلسات') }}</span>
-            <span class="pkg-p">{{ '{:,.0f}'.format(coach.price_per_hour * 5) }} IQD</span>
-          </li>
-          <li>
-            <span class="pkg-n">{{ t('10 Sessions','١٠ دانیشتن','10 جلسات') }}</span>
-            <span class="pkg-p">{{ '{:,.0f}'.format(coach.price_per_hour * 8) }} IQD</span>
-          </li>
-          <li>
-            <span class="pkg-n">{{ t('12 Sessions','١٢ دانیشتن','12 جلسة') }}</span>
-            <span class="pkg-p">{{ '{:,.0f}'.format(coach.price_per_hour * 9.5) }} IQD</span>
-          </li>
+          {% endfor %}
         </ul>
 
         <a href="{{ url_for('main.coach_book', coach_id=coach.id) }}" class="cp-bk-btn">

@@ -19,7 +19,7 @@
     </div>
     <div class="col-md-3">
       <label>{% if lang == 'en' %}Price per Hour (IQD){% else %}السعر/ساعة (دينار){% endif %}</label>
-      <input type="number" name="price_per_hour" class="form-control" min="0" step="500" placeholder="500000" required>
+      <input type="number" name="price_per_hour" class="form-control" min="0" step="500" value="50000" required>
     </div>
     <div class="col-md-3">
       <label>{% if lang == 'en' %}Status{% else %}الحالة{% endif %}</label>
@@ -31,6 +31,9 @@
     <div class="col-md-3">
       <label>{% if lang == 'en' %}Image{% else %}الصورة{% endif %}</label>
       <input type="file" name="image" class="form-control">
+    </div>
+    <div class="col-md-12 mt-3">
+      {% with pkg_box='pkgAdd', pkgs=[(1, 50000), (6, 200000), (8, 280000), (10, 350000)] %}{% include 'admin/_coach_packages.html' %}{% endwith %}
     </div>
     <div class="col-md-12 mt-3">
       <label>{% if lang == 'en' %}Bio{% else %}نبذة{% endif %}</label>
@@ -84,7 +87,11 @@
           {% endif %}
         </td>
         <td><strong>{{ coach.name }}</strong></td>
-        <td><strong>{{ '{:,.0f}'.format(coach.price_per_hour) }}</strong> IQD</td>
+        <td><strong>{{ '{:,.0f}'.format(coach.price_per_hour) }}</strong> IQD
+          <div style="font-size:.75rem;color:#6b7280;margin-top:2px;">
+            {% for n, p in coach.package_list %}{{ n }}× = {{ '{:,.0f}'.format(p) }}{% if not loop.last %} · {% endif %}{% endfor %}
+            {% if not coach.packages %}<em>({% if lang == 'en' %}automatic{% else %}تلقائي{% endif %})</em>{% endif %}
+          </div></td>
         <td>{{ coach.status }}</td>
         <td>{% if coach.is_active %}{% if lang == 'en' %}Yes{% else %}نعم{% endif %}{% else %}{% if lang == 'en' %}No{% else %}لا{% endif %}{% endif %}</td>
         <td style="white-space:nowrap;">

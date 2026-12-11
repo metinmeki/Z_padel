@@ -2045,6 +2045,15 @@ def training_requests():
         training_requests=reqs, coaches=coaches)
 
 
+def _coach_packages_from_form(form):
+    """Package rows from the coach form (pkg_sessions[] + pkg_price[]) -> "1:50000,6:200000", or None."""
+    from app.models.main import Coach
+    pairs = zip(form.getlist('pkg_sessions'), form.getlist('pkg_price'))
+    text = ','.join(f'{n.strip()}:{p.strip()}' for n, p in pairs if n.strip() and p.strip())
+    pkgs = Coach.parse_packages(text)
+    return ','.join(f'{n}:{int(p) if p == int(p) else p}' for n, p in pkgs) or None
+
+
 @admin_bp.route('/coaches/add', methods=['POST'])
 @login_required
 def add_coach():
@@ -2059,7 +2068,7 @@ def add_coach():
         if file:
             filename = secure_filename(file.filename)
             # Save to static/uploads/coaches/
-            upload_dir = os.path.join('app/static/uploads/coaches')
+            upload_dir = os.path.join(current_app.static_folder, 'uploads', 'coaches')
             os.makedirs(upload_dir, exist_ok=True)
             file.save(os.path.join(upload_dir, filename))
             image_path = f'uploads/coaches/{filename}'  # âœ… Store relative path
@@ -2069,6 +2078,8 @@ def add_coach():
         phone=request.form.get('phone', ''),
         specialty=request.form.get('specialty', ''),
         price_per_hour=float(request.form.get('price_per_hour', 0)),
+        status=request.form.get('status', 'available'),
+        packages=_coach_packages_from_form(request.form),
         bio=request.form.get('bio', ''),
         image=image_path,
         is_active=bool(int(request.form.get('is_active', 1))),
@@ -2099,7 +2110,7 @@ def edit_coach(coach_id):
     if 'image' in request.files and request.files['image'].filename != '':
         file = request.files['image']
         filename = secure_filename(file.filename)
-        upload_dir = os.path.join('app/static/uploads/coaches')
+        upload_dir = os.path.join(current_app.static_folder, 'uploads', 'coaches')
         os.makedirs(upload_dir, exist_ok=True)
         file.save(os.path.join(upload_dir, filename))
         c.image = f'uploads/coaches/{filename}'
@@ -2115,6 +2126,8 @@ def edit_coach(coach_id):
     c.facebook       = request.form.get('facebook', '') or None
     c.whatsapp       = request.form.get('whatsapp', '') or None
     c.tiktok         = request.form.get('tiktok', '') or None
+    if request.form.get('pkg_form'):          # the form showed the package editor
+        c.packages = _coach_packages_from_form(request.form)
     db.session.commit()
     flash('ØªÙ… ØªØ­Ø¯ÙŠØ« Ø§Ù„Ù…Ø¯Ø±Ø¨.', 'success')
     return redirect(url_for('admin.coaches'))

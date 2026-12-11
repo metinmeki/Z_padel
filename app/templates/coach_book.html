@@ -222,7 +222,7 @@
             <label class="cb-label">{% if lang == 'en' %}Choose Coach{% else %}اختر المدرب{% endif %}</label>
             <select name="coach_id" class="cb-select" onchange="updatePackages(this)">
               {% for c in all_coaches %}
-              <option value="{{ c.id }}" data-price="{{ c.price_per_hour }}"
+              <option value="{{ c.id }}" data-price="{{ c.price_per_hour }}" data-packages="{{ c.package_list | tojson | forceescape }}"
                       {% if c.id == coach.id %}selected{% endif %}>
                 {{ c.name }} — {{ 'Available' if c.status == 'available' else 'Coming Soon' }}
               </option>
@@ -309,24 +309,16 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-// Packages: [sessions, multiplier] — price = price_per_hour * multiplier
-const PACKAGES = [
-  [1,  1],
-  [4,  3.5],
-  [6,  5],
-  [8,  6.5],
-  [10, 8],
-  [12, 9.5],
-];
+// Each coach's packages come from the admin: [[sessions, total price], ...]
 
 const IS_EN = '{{ lang }}' === 'en';
 
-function buildPackages(pricePerHour) {
+function buildPackages(packages) {
   const sel = document.getElementById('packageSelect');
   const prev = sel.value;
   sel.innerHTML = `<option value="">${IS_EN ? 'Choose Package' : 'اختر الباقة'}</option>`;
-  PACKAGES.forEach(([sessions, mult]) => {
-    const total = Math.round(pricePerHour * mult);
+  packages.forEach(([sessions, price]) => {
+    const total = Math.round(price);
     const label = IS_EN
       ? `${sessions} Session${sessions > 1 ? 's' : ''} — ${total.toLocaleString()} IQD`
       : `${sessions} ${sessions === 1 ? 'جلسة' : 'جلسات'} — ${total.toLocaleString()} د.ع`;
@@ -339,8 +331,9 @@ function buildPackages(pricePerHour) {
 }
 
 function updatePackages(coachSel) {
-  const price = parseFloat(coachSel.selectedOptions[0]?.dataset.price || 0);
-  buildPackages(price);
+  let packages = [];
+  try { packages = JSON.parse(coachSel.selectedOptions[0]?.dataset.packages || '[]'); } catch (e) {}
+  buildPackages(packages);
 }
 
 // Init on load

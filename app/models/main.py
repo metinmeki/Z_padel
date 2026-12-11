@@ -184,6 +184,32 @@ class Coach(db.Model):
     whatsapp       = db.Column(db.String(30),  nullable=True)
     tiktok         = db.Column(db.String(200), nullable=True)
     created_at     = db.Column(db.DateTime,    default=datetime.utcnow)
+    packages       = db.Column(db.Text,        nullable=True)   # "1:50000,6:200000,8:280000" (sessions:price)
+
+    # Used when a coach has no packages of their own: price = price_per_hour x multiplier
+    DEFAULT_PACKAGE_MULTIPLIERS = ((1, 1), (4, 3.5), (6, 5), (8, 6.5), (10, 8), (12, 9.5))
+
+    @staticmethod
+    def parse_packages(text):
+        """'1:50000, 6:200000' -> [(1, 50000.0), (6, 200000.0)], sorted, bad parts skipped."""
+        out = {}
+        for part in (text or '').replace(';', ',').split(','):
+            sessions, _, price = part.partition(':')
+            try:
+                n, p = int(sessions.strip()), float(price.strip())
+            except ValueError:
+                continue
+            if n > 0 and p >= 0:
+                out[n] = p
+        return sorted(out.items())
+
+    @property
+    def package_list(self):
+        """[(sessions, total price)] shown on the website for this coach."""
+        own = self.parse_packages(self.packages)
+        if own:
+            return own
+        return [(n, round((self.price_per_hour or 0) * m)) for n, m in self.DEFAULT_PACKAGE_MULTIPLIERS]
 
 # ═══════════════════════════════════════════
 # TRAINING REQUEST

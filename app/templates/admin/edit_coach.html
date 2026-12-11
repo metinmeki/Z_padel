@@ -52,6 +52,10 @@
         {% endif %}
       </div>
       <div class="col-12">
+        {% with pkg_box='pkgEdit', pkgs=coach.package_list %}{% include 'admin/_coach_packages.html' %}{% endwith %}
+        {% if not coach.packages %}<div class="form-text">{% if lang == 'en' %}These are calculated from the hourly price. Change them and save to set this coach's own packages.{% else %}هذه محسوبة من سعر الساعة. عدّلها واحفظ لتحديد باقات هذا المدرب.{% endif %}</div>{% endif %}
+      </div>
+      <div class="col-12">
         <label class="form-label fw-bold">Bio</label>
         <textarea name="bio" class="form-control" rows="4">{{ coach.bio or '' }}</textarea>
       </div>

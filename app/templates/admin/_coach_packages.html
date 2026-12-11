@@ -1,0 +1,36 @@
+{# Session-package editor for a coach. Needs: pkg_box (unique id), pkgs ([(sessions, price)]). #}
+<input type="hidden" name="pkg_form" value="1">
+<label class="form-label fw-bold d-block">
+  {% if lang == 'en' %}Session packages{% elif lang == 'ku' %}پاکێجی دانیشتن{% else %}باقات الجلسات{% endif %}
+  <small class="text-muted fw-normal">— {% if lang == 'en' %}number of sessions and the total price (IQD) shown on the website{% else %}عدد الجلسات والسعر الكلي (دينار) كما يظهر في الموقع{% endif %}</small>
+</label>
+<div id="{{ pkg_box }}" class="pkg-rows">
+  {% for n, p in pkgs %}
+  <div class="pkg-row d-flex gap-2 mb-2 align-items-center">
+    <input type="number" name="pkg_sessions" class="form-control" style="max-width:110px;" min="1" step="1" value="{{ n }}" placeholder="{% if lang == 'en' %}Sessions{% else %}جلسات{% endif %}">
+    <span class="text-muted">{% if lang == 'en' %}sessions{% else %}جلسة{% endif %} =</span>
+    <input type="number" name="pkg_price" class="form-control" style="max-width:170px;" min="0" step="500" value="{{ p|int }}" placeholder="IQD">
+    <span class="text-muted">IQD</span>
+    <button type="button" class="btn btn-outline-danger btn-sm" onclick="this.closest('.pkg-row').remove()" title="Remove"><i class="fas fa-xmark"></i></button>
+  </div>
+  {% endfor %}
+</div>
+<button type="button" class="btn btn-outline-primary btn-sm" onclick="addPkgRow('{{ pkg_box }}')">
+  <i class="fas fa-plus"></i> {% if lang == 'en' %}Add package{% else %}إضافة باقة{% endif %}
+</button>
+<script>
+  window.addPkgRow = window.addPkgRow || function (boxId, n, p) {
+    var box = document.getElementById(boxId), row = document.createElement('div');
+    row.className = 'pkg-row d-flex gap-2 mb-2 align-items-center';
+    row.innerHTML = '<input type="number" name="pkg_sessions" class="form-control" style="max-width:110px;" min="1" step="1">' +
+      '<span class="text-muted">{% if lang == "en" %}sessions{% else %}جلسة{% endif %} =</span>' +
+      '<input type="number" name="pkg_price" class="form-control" style="max-width:170px;" min="0" step="500" placeholder="IQD">' +
+      '<span class="text-muted">IQD</span>' +
+      '<button type="button" class="btn btn-outline-danger btn-sm" title="Remove"><i class="fas fa-xmark"></i></button>';
+    row.querySelector('button').onclick = function () { row.remove(); };
+    if (n != null) row.querySelectorAll('input')[0].value = n;
+    if (p != null) row.querySelectorAll('input')[1].value = p;
+    box.appendChild(row);
+    return row;
+  };
+</script>

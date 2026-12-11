@@ -152,6 +152,7 @@ def _add_missing_columns(app):
         "ALTER TABLE products ADD COLUMN show_on_menu BOOLEAN DEFAULT 1",
         "ALTER TABLE products ADD COLUMN name_ar VARCHAR(120)",
         "ALTER TABLE products ADD COLUMN name_ku VARCHAR(120)",
+        "ALTER TABLE coaches ADD COLUMN packages TEXT",
     ]
     with app.app_context():
         with db.engine.connect() as conn:
