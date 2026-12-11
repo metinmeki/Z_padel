@@ -18,6 +18,8 @@
 
   <style>
     body { background: var(--owh); }
+    /* this page starts light, so keep the menu bar dark (its text is white) */
+    .navbar-z { background: var(--bd) !important; box-shadow: 0 2px 16px rgba(0,0,0,.25) !important; }
 
     .cb-wrap {
       min-height: 100vh;
@@ -86,6 +88,12 @@
       box-shadow: 0 0 0 3px rgba(201,180,142,.18);
     }
     .cb-textarea { resize: vertical; min-height: 90px; }
+    .cb-input, .cb-select { min-height: 52px; border-radius: 14px; }
+    .cb-textarea { border-radius: 14px; }
+    /* same look as the text boxes instead of the browser's small default dropdown */
+    .cb-select { -webkit-appearance: none; appearance: none; cursor: pointer; padding-{{ 'right' if lang == 'en' else 'left' }}: 2.6rem;
+                 background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235a6670' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat {{ 'right 1rem' if lang == 'en' else 'left 1rem' }} center; }
+    .cb-select:hover, .cb-input:hover, .cb-textarea:hover { border-color: #d8ccb6; }
 
     /* Package select highlight */
     .cb-select option { font-weight: 600; }
@@ -342,9 +350,7 @@ function updatePackages(coachSel) {
 (function() {
   const coachSel = document.querySelector('select[name="coach_id"]');
   updatePackages(coachSel);
-  window.addEventListener('scroll', () => {
-    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
-  });
+  // (the menu bar stays dark on this page, so it never switches to the light "scrolled" style)
 })();
 
 function openMobileMenu()  { document.getElementById('mobileMenu').classList.add('open'); }

@@ -289,10 +289,7 @@
 function openMobileMenu()  { document.getElementById('mobileMenu').classList.add('open'); }
 function closeMobileMenu() { document.getElementById('mobileMenu').classList.remove('open'); }
 
-// Navbar scroll effect (same as main site)
-window.addEventListener('scroll', () => {
-  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
-});
+// The menu bar stays dark on this page (no light "scrolled" style, whose dark text would vanish on it)
 
 /* Ripple on booking buttons */
 document.addEventListener('click', function(e) {
