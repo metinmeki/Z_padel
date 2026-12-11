@@ -312,6 +312,8 @@
 // Each coach's packages come from the admin: [[sessions, total price], ...]
 
 const IS_EN = '{{ lang }}' === 'en';
+// a package picked on the coach profile (?sessions=6) is pre-selected
+const WANT_SESSIONS = new URLSearchParams(location.search).get('sessions') || '';
 
 function buildPackages(packages) {
   const sel = document.getElementById('packageSelect');
@@ -325,7 +327,7 @@ function buildPackages(packages) {
     const opt = document.createElement('option');
     opt.value = label;
     opt.textContent = label;
-    if (opt.value === prev) opt.selected = true;
+    if (opt.value === prev || (!prev && String(sessions) === WANT_SESSIONS)) opt.selected = true;
     sel.appendChild(opt);
   });
 }

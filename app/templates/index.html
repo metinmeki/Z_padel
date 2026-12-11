@@ -695,35 +695,54 @@
     </div>
 
     {% if coaches %}
-    <div class="row g-4 justify-content-center">
+    <style>
+      .zc-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 26px; }
+      .zc-card { position: relative; display: block; width: min(360px, 100%); aspect-ratio: 3 / 4; border-radius: 26px; overflow: hidden;
+                 text-decoration: none; color: #fff; background: #1d2730; box-shadow: 0 18px 40px rgba(29,39,48,.18);
+                 transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s; isolation: isolate; }
+      .zc-card:hover { transform: translateY(-8px); box-shadow: 0 28px 60px rgba(29,39,48,.28); color: #fff; }
+      .zc-card img, .zc-card .zc-ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%;
+                                      transition: transform .9s cubic-bezier(.22,1,.36,1); z-index: -2; }
+      .zc-card:hover img { transform: scale(1.06); }
+      .zc-ph { display: flex; align-items: center; justify-content: center; font-size: 4rem; color: rgba(214,195,161,.5); background: linear-gradient(160deg, #2b3a42, #1d2730); }
+      .zc-card::after { content: ''; position: absolute; inset: 0; z-index: -1;
+                        background: linear-gradient(180deg, rgba(10,14,18,0) 42%, rgba(10,14,18,.55) 66%, rgba(10,14,18,.92) 100%); }
+      .zc-status { position: absolute; top: 16px; {{ 'left' if lang == 'en' else 'right' }}: 16px; display: inline-flex; align-items: center; gap: 7px;
+                   padding: 7px 13px; border-radius: 999px; font-size: .76rem; font-weight: 800; color: #fff;
+                   background: rgba(255,255,255,.16); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.25); }
+      .zc-status i { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px rgba(34,197,94,.25); animation: zcPulse 2s infinite; }
+      .zc-status.coming_soon i { background: #fbbf24; box-shadow: 0 0 0 4px rgba(251,191,36,.25); }
+      @keyframes zcPulse { 50% { box-shadow: 0 0 0 7px rgba(34,197,94,0); } }
+      .zc-info { position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 24px 22px; }
+      .zc-role { font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--ac, #d6c3a1); margin-bottom: 4px; }
+      .zc-name { font-family: 'Montserrat', 'Almarai', sans-serif; font-weight: 900; font-size: 2rem; line-height: 1.05; letter-spacing: .01em; }
+      .zc-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 14px;
+                 border-top: 1px solid rgba(255,255,255,.18); font-size: .86rem; color: rgba(255,255,255,.85); }
+      .zc-meta strong { color: #fff; font-size: 1rem; }
+      .zc-go { width: 42px; height: 42px; flex-shrink: 0; border-radius: 50%; background: #fff; color: #1d2730; display: flex; align-items: center; justify-content: center;
+               transition: transform .35s cubic-bezier(.34,1.56,.64,1), background .3s; }
+      .zc-card:hover .zc-go { transform: translateX({{ '4px' if lang == 'en' else '-4px' }}) scale(1.08); background: var(--ac, #d6c3a1); }
+    </style>
+    <div class="zc-grid">
       {% for coach in coaches %}
-      <div class="col-lg-4 col-md-6 reveal" style="animation-delay:{{ loop.index0 * 0.1 }}s">
-        <div class="coach-card-real" style="cursor:pointer;" onclick="window.location='{{ url_for('main.coach_profile', coach_id=coach.id) }}'">
-          {% if coach.image %}
-            <img src="{{ url_for('static', filename=coach.image) }}" alt="{{ coach.name }}" class="coach-avatar-img">
-          {% else %}
-            <div class="coach-avatar-fallback"><i class="fas fa-user"></i></div>
-          {% endif %}
-          <div class="coach-card-info">
-            <div class="coach-name">{{ coach.name }}</div>
-            <span class="coach-status-badge {{ coach.status }}">
-              {% if coach.status == 'available' %}
-                <i class="fas fa-circle" style="font-size:8px;margin-{{ 'left' if lang == 'en' else 'right' }}:4px;"></i>
-                {{ t('Available Now','ئێستا بەردەستە','متاح الآن') }}
-              {% else %}
-                <i class="fas fa-clock" style="font-size:10px;margin-{{ 'left' if lang == 'en' else 'right' }}:4px;"></i>
-                {{ t('Coming Soon','بەمزوانە','قريباً') }}
-              {% endif %}
-            </span>
-            <div style="margin-top:16px;">
-              <span class="btn-blue" style="width:100%;justify-content:center;display:flex;pointer-events:none;">
-                <i class="fas fa-user"></i>
-                {{ t('View Profile','پرۆفایل ببینە','عرض الملف') }}
-              </span>
-            </div>
+      <a class="zc-card reveal" style="animation-delay:{{ loop.index0 * 0.1 }}s" href="{{ url_for('main.coach_profile', coach_id=coach.id) }}">
+        {% if coach.image %}
+          <img src="{{ url_for('static', filename=coach.image) }}" alt="{{ coach.name }}" loading="lazy">
+        {% else %}
+          <div class="zc-ph"><i class="fas fa-user"></i></div>
+        {% endif %}
+        <span class="zc-status {{ coach.status }}"><i></i>
+          {% if coach.status == 'available' %}{{ t('Available now','ئێستا بەردەستە','متاح الآن') }}{% else %}{{ t('Coming soon','بەمزوانە','قريباً') }}{% endif %}
+        </span>
+        <div class="zc-info">
+          <div class="zc-role">{{ coach.specialty or t('Padel Coach','ڕاهێنەری پادڵ','مدرب بادل') }}</div>
+          <div class="zc-name">{{ coach.name }}</div>
+          <div class="zc-meta">
+            <span>{{ t('From','لە','ابتداءً من') }} <strong>{{ '{:,.0f}'.format(coach.min_session_price) }}</strong> {{ 'IQD' if lang == 'en' else 'د.ع' }} / {{ t('session','دانیشتن','جلسة') }}</span>
+            <span class="zc-go"><i class="fas fa-arrow-{{ 'right' if lang == 'en' else 'left' }}"></i></span>
           </div>
         </div>
-      </div>
+      </a>
       {% endfor %}
     </div>
 

@@ -18,287 +18,115 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=4"/>
 
   <style>
-    /* ── Profile-specific overrides ── */
-    /* Force navbar dark — no transparent phase on this page */
-    .navbar-z {
-      background: var(--bd) !important;
-      box-shadow: 0 2px 16px rgba(0,0,0,.25) !important;
-    }
-    .cp-hero {
-      background: linear-gradient(160deg, var(--bd) 0%, #3d4f59 100%);
-      padding: 3.5rem 1.5rem 3rem;
-      position: relative; overflow: hidden; text-align: center;
-      margin-top: 72px; /* clear fixed navbar */
-    }
-    .cp-hero::before {
-      content: '';
-      position: absolute; inset: 0;
-      background: url("{{ url_for('static', filename='images/logo/Zpadel.jpeg') }}") center/cover no-repeat;
-      opacity: .04; pointer-events: none;
-    }
+    /* ── Coach profile ── */
+    body { background: var(--owh); }
+    .navbar-z { background: var(--bd) !important; box-shadow: 0 2px 16px rgba(0,0,0,.25) !important; }
 
-    /* Breadcrumb moves outside hero, right below navbar */
-    .cp-breadcrumb {
-      background: rgba(44,53,57,.92);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid rgba(255,255,255,.08);
-      padding: .6rem 1.5rem;
-      display: flex; align-items: center; gap: .5rem;
-      font-size: .82rem; color: rgba(255,255,255,.5);
-      position: relative; z-index: 10;
-      margin-top: 72px; /* clear fixed navbar */
-    }
-    .cp-breadcrumb a { color: rgba(255,255,255,.6); text-decoration: none; font-weight: 700; }
-    .cp-breadcrumb a:hover { color: var(--ac); }
-    .cp-breadcrumb .sep { opacity: .35; }
-    .cp-breadcrumb .cur { color: var(--ac); font-weight: 800; }
+    .cp-hero { position: relative; overflow: hidden; margin-top: 72px; color: #fff;
+               background: radial-gradient(90% 120% at {{ '85%' if lang == 'en' else '15%' }} 10%, #3a4b57 0%, var(--bd) 55%, #151d23 100%); }
+    .cp-hero::before { content: ''; position: absolute; width: 520px; height: 520px; border-radius: 50%; top: -200px; {{ 'right' if lang == 'en' else 'left' }}: -160px;
+                       background: radial-gradient(circle, rgba(214,195,161,.28), transparent 65%); pointer-events: none; }
+    .cp-hero-in { position: relative; max-width: 1120px; margin: 0 auto; padding: 44px 24px 56px; display: grid;
+                  grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 56px; align-items: center; }
+    .cp-crumb { font-size: .8rem; color: rgba(255,255,255,.55); margin-bottom: 18px; }
+    .cp-crumb a { color: rgba(255,255,255,.75); text-decoration: none; font-weight: 700; }
+    .cp-crumb a:hover { color: var(--ac); }
 
-    /* Hero: no extra margin since breadcrumb already shifted */
-    .cp-hero { margin-top: 0; }
+    .cp-photo-wrap { position: relative; }
+    .cp-photo-wrap::before { content: ''; position: absolute; inset: 22px -18px -18px 22px; border: 2px solid rgba(214,195,161,.55); border-radius: 30px; }
+    [dir="rtl"] .cp-photo-wrap::before { inset: 22px 22px -18px -18px; }
+    .cp-photo { position: relative; aspect-ratio: 3 / 4; border-radius: 30px; overflow: hidden; background: #1d2730; box-shadow: 0 30px 70px rgba(0,0,0,.45); }
+    .cp-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; display: block; animation: cpZoom 1.4s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes cpZoom { from { transform: scale(1.12); } to { transform: none; } }
+    .cp-photo .ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 5rem; color: rgba(214,195,161,.45); }
+    .cp-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, rgba(10,14,18,.55)); pointer-events: none; }
+    .cp-status { position: absolute; bottom: 18px; {{ 'left' if lang == 'en' else 'right' }}: 18px; z-index: 2; display: inline-flex; align-items: center; gap: 8px;
+                 padding: 8px 14px; border-radius: 999px; font-size: .8rem; font-weight: 800; color: #fff;
+                 background: rgba(255,255,255,.16); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.25); }
+    .cp-status i { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px rgba(34,197,94,.25); }
+    .cp-status.coming_soon i { background: #fbbf24; box-shadow: 0 0 0 4px rgba(251,191,36,.25); }
 
-    /* Avatar */
-    .cp-avatar-wrap {
-      position: relative; display: inline-block; margin-bottom: 1.5rem;
-    }
-    /* Static container — same size as the image circle */
-    .cp-avatar-img {
-      width: 200px; height: 200px; border-radius: 50%;
-      object-fit: cover; object-position: center top;
-      display: block; position: relative; z-index: 1;
-      box-shadow: 0 8px 40px rgba(0,0,0,.4);
-    }
-    .cp-avatar-ph {
-      width: 200px; height: 200px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--bdk), #2d3f48);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 4.5rem; color: var(--ac);
-      position: relative; z-index: 1;
-    }
-    /* Spinning ring — absolutely around the image, does NOT affect image rotation */
-    .cp-ring {
-      position: absolute;
-      inset: -6px;
-      border-radius: 50%;
-      background: conic-gradient(from 0deg, var(--ac) 0%, #c9b48e 25%, var(--bdk) 50%, rgba(44,53,57,0) 75%, var(--ac) 100%);
-      animation: spinRing 4s linear infinite;
-      z-index: 0;
-    }
-    .cp-ring::after {
-      content: '';
-      position: absolute;
-      inset: 5px;
-      border-radius: 50%;
-      background: var(--bd);
-    }
-    @keyframes spinRing {
-      to { transform: rotate(360deg); }
-    }
-    .cp-status-dot {
-      position: absolute; bottom: 8px; {% if lang == 'en' %}right{% else %}left{% endif %}: 8px;
-      width: 24px; height: 24px; border-radius: 50%;
-      border: 4px solid var(--bd); background: #22c55e;
-      box-shadow: 0 0 0 2px rgba(34,197,94,.4);
-      z-index: 2;
-    }
-    .cp-status-dot.busy { background: #f59e0b; box-shadow: 0 0 0 2px rgba(245,158,11,.4); }
+    .cp-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--ac); }
+    .cp-eyebrow::before { content: ''; width: 28px; height: 2px; background: var(--ac); border-radius: 2px; }
+    .cp-name { font-family: 'Montserrat', 'Almarai', sans-serif; font-weight: 900; font-size: clamp(2.6rem, 6vw, 4.2rem); line-height: 1; margin: 12px 0 14px; letter-spacing: -.01em; }
+    .cp-lead { font-size: 1.02rem; line-height: 1.7; color: rgba(255,255,255,.72); max-width: 520px; margin: 0;
+               display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .cp-facts { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 28px; }
+    .cp-fact { padding: 12px 16px; border-radius: 16px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); min-width: 140px; }
+    .cp-fact .k { font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+    .cp-fact .v { font-weight: 900; font-size: 1.15rem; margin-top: 3px; }
+    .cp-fact .v small { font-size: .72rem; font-weight: 700; color: rgba(255,255,255,.6); }
+    .cp-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .cp-btn { display: inline-flex; align-items: center; gap: 9px; padding: 15px 26px; border-radius: 16px; font-weight: 900; font-size: .98rem; text-decoration: none;
+              transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s, background .25s; }
+    .cp-btn:hover { transform: translateY(-2px); }
+    .cp-btn.main { background: var(--ac); color: var(--bd); box-shadow: 0 10px 26px rgba(214,195,161,.35); }
+    .cp-btn.main:hover { color: var(--bd); box-shadow: 0 14px 32px rgba(214,195,161,.5); }
+    .cp-btn.wa { background: rgba(37,211,102,.14); color: #4ade80; border: 1px solid rgba(37,211,102,.4); }
+    .cp-btn.wa:hover { background: #25d366; color: #fff; }
+    .cp-soc { display: flex; gap: 8px; }
+    .cp-soc a { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none;
+                background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); font-size: 1.05rem; transition: all .25s; }
+    .cp-soc a:hover { background: var(--ac); color: var(--bd); transform: translateY(-2px); }
 
-    .cp-name {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 2.2rem; font-weight: 900; color: #fff;
-      margin-bottom: .4rem; text-shadow: 0 2px 12px rgba(0,0,0,.3);
-    }
-    .cp-specialty { font-size: 1rem; font-weight: 700; color: var(--ac); margin-bottom: 1.2rem; }
+    /* body */
+    .cp-body { max-width: 1120px; margin: 0 auto; padding: 48px 24px 30px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 32px; align-items: start; }
+    .cp-card { background: #fff; border-radius: 24px; padding: 28px; box-shadow: 0 6px 24px rgba(29,39,48,.07); border: 1px solid var(--br); }
+    .cp-card h2 { font-family: 'Montserrat', 'Almarai', sans-serif; font-weight: 900; font-size: 1.3rem; color: var(--td); margin: 0 0 16px; display: flex; align-items: center; gap: 10px; }
+    .cp-card h2 i { width: 38px; height: 38px; border-radius: 12px; background: rgba(214,195,161,.2); color: var(--bdk); display: inline-flex; align-items: center; justify-content: center; font-size: .95rem; }
+    .cp-bio { text-align: start; color: var(--tm); line-height: 1.85; font-size: .98rem; white-space: pre-line; margin: 0; }
+    .cp-contact { display: grid; gap: 10px; margin-top: 22px; }
+    .cp-contact a, .cp-contact div { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--owh); color: var(--td); text-decoration: none; font-weight: 700; }
+    .cp-contact i { width: 34px; height: 34px; border-radius: 10px; background: #fff; display: inline-flex; align-items: center; justify-content: center; color: var(--bdk); }
 
-    /* Social buttons */
-    .cp-socials {
-      display: flex; align-items: center; justify-content: center; gap: .65rem;
-      margin-bottom: 0; flex-wrap: wrap;
-    }
-    .soc-btn {
-      width: 46px; height: 46px; border-radius: 12px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.1rem; text-decoration: none;
-      transition: transform .2s, box-shadow .2s;
-      box-shadow: 0 2px 10px rgba(0,0,0,.2);
-    }
-    .soc-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(0,0,0,.3); }
-    .soc-ig, .soc-fb, .soc-wa, .soc-tk {
-      background: rgba(255,255,255,.1);
-      color: var(--ac);
-      border: 1.5px solid rgba(255,255,255,.18);
-      backdrop-filter: blur(6px);
-    }
-    .soc-ig:hover, .soc-fb:hover, .soc-wa:hover, .soc-tk:hover {
-      background: var(--ac);
-      color: #fff;
-      border-color: var(--ac);
-    }
+    .cp-pkgs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .cp-pkg { position: relative; display: block; padding: 18px; border-radius: 20px; border: 1.5px solid var(--br); background: #fff; text-decoration: none; color: var(--td);
+              transition: transform .3s cubic-bezier(.22,1,.36,1), border-color .3s, box-shadow .3s; }
+    .cp-pkg:hover { transform: translateY(-4px); border-color: var(--ac2); box-shadow: 0 14px 30px rgba(29,39,48,.1); color: var(--td); }
+    .cp-pkg.best { border-color: var(--ac2); background: linear-gradient(160deg, #fffaf0, #fff); box-shadow: 0 10px 26px rgba(201,180,142,.25); }
+    .cp-pkg .badge-best { position: absolute; top: -11px; {{ 'right' if lang == 'en' else 'left' }}: 14px; background: var(--bd); color: var(--ac); font-size: .66rem; font-weight: 900;
+                          letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; }
+    .cp-pkg .n { font-size: .8rem; font-weight: 800; color: var(--tm); text-transform: uppercase; letter-spacing: .06em; }
+    .cp-pkg .n b { font-size: 1.9rem; color: var(--td); font-family: 'Montserrat', sans-serif; font-weight: 900; margin-{{ 'right' if lang == 'en' else 'left' }}: 4px; letter-spacing: 0; }
+    .cp-pkg .price { font-weight: 900; font-size: 1.2rem; margin-top: 6px; }
+    .cp-pkg .price small { font-size: .72rem; color: var(--tm); font-weight: 700; }
+    .cp-pkg .per { font-size: .8rem; color: var(--tm); margin-top: 2px; }
+    .cp-pkg .save { display: inline-block; margin-top: 10px; font-size: .72rem; font-weight: 800; color: #15803d; background: #dcfce7; padding: 4px 9px; border-radius: 999px; }
+    .cp-pkg .go { position: absolute; bottom: 16px; {{ 'right' if lang == 'en' else 'left' }}: 16px; width: 32px; height: 32px; border-radius: 50%; background: var(--owh);
+                  display: flex; align-items: center; justify-content: center; color: var(--bdk); font-size: .8rem; transition: all .3s; }
+    .cp-pkg:hover .go { background: var(--bd); color: #fff; }
+    .cp-note { margin-top: 16px; font-size: .82rem; color: var(--tm); display: flex; align-items: center; gap: 8px; }
 
-    /* Breadcrumb (light) */
-    .cp-breadcrumb {
-      background: #fff; border-bottom: 1px solid var(--br);
-      padding: .65rem 1.5rem;
-      display: flex; align-items: center; gap: .5rem;
-      font-size: .82rem; color: var(--tm);
-    }
-    .cp-breadcrumb a { color: var(--tm); text-decoration: none; font-weight: 700; }
-    .cp-breadcrumb a:hover { color: var(--td); }
-    .cp-breadcrumb .sep { opacity: .4; }
-    .cp-breadcrumb .cur { color: var(--td); font-weight: 800; }
+    /* other coaches */
+    .cp-others { max-width: 1120px; margin: 0 auto; padding: 10px 24px 70px; }
+    .cp-others h3 { font-family: 'Montserrat', 'Almarai', sans-serif; font-weight: 900; font-size: 1.25rem; color: var(--td); margin: 0 0 16px; }
+    .cp-oth-row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .cp-oth { position: relative; flex: 0 0 170px; aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden; text-decoration: none; color: #fff; background: #1d2730; }
+    .cp-oth img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; transition: transform .6s; }
+    .cp-oth:hover img { transform: scale(1.07); }
+    .cp-oth::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 50%, rgba(10,14,18,.85)); }
+    .cp-oth span { position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 1; font-weight: 900; font-size: 1.05rem; }
+    .cp-oth.is-active { outline: 3px solid var(--ac); outline-offset: -3px; }
 
-    /* Body — two-col layout */
-    .cp-body { background: var(--owh); min-height: 50vh; padding: 2rem 1rem 4rem; }
-    .cp-layout {
-      max-width: 1040px; margin: 0 auto;
-      display: grid; grid-template-columns: 1fr;
-      gap: 1.5rem; align-items: start;
-    }
-    @media(min-width: 800px) { .cp-layout { grid-template-columns: 1fr 320px; } }
+    .cp-reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s cubic-bezier(.22,1,.36,1); }
+    .cp-reveal.in { opacity: 1; transform: none; }
 
-    /* Stat chips */
-    .cp-chips { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.4rem; }
-    .cp-chip {
-      display: inline-flex; align-items: center; gap: .45rem;
-      padding: .45rem 1rem; border-radius: 50px;
-      background: #fff; border: 1.5px solid var(--br);
-      font-size: .84rem; font-weight: 700; color: var(--td);
-      box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    @media (max-width: 900px) {
+      .cp-hero-in { grid-template-columns: 1fr; gap: 30px; padding: 26px 20px 40px; }
+      .cp-photo-wrap { max-width: 420px; margin: 0 auto; width: 100%; }
+      .cp-body { grid-template-columns: 1fr; padding-top: 32px; }
     }
-    .cp-chip-ico {
-      width: 24px; height: 24px; border-radius: 50%;
-      background: var(--bsft); display: flex; align-items: center; justify-content: center;
-      font-size: .65rem; color: var(--ac2); flex-shrink: 0;
+    @media (max-width: 480px) {
+      .cp-pkgs { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .cp-pkg { padding: 14px; }
+      .cp-pkg .n b { font-size: 1.5rem; }
+      .cp-pkg .go { display: none; }          /* the whole tile is the link; keeps the 'Save' label visible */
+      .cp-card { padding: 22px 18px; }
     }
-    .cp-chip.gold  { border-color: var(--ac); background: linear-gradient(135deg,#fdf8f0,#fff); }
-    .cp-chip.green { border-color: #22c55e; }
-
-    /* Info sections */
-    .cp-section {
-      background: #fff; border: 1px solid var(--br);
-      border-radius: var(--r); padding: 1.4rem;
-      margin-bottom: 1.1rem; box-shadow: var(--sh);
+    @media (prefers-reduced-motion: reduce) {
+      .cp-photo img { animation: none; }
+      .cp-reveal { opacity: 1; transform: none; transition: none; }
     }
-    .cp-sec-hdr {
-      display: flex; align-items: center; gap: .5rem;
-      font-size: .68rem; font-weight: 800; color: var(--ac2);
-      text-transform: uppercase; letter-spacing: .12em;
-      padding-bottom: .75rem; margin-bottom: 1rem;
-      border-bottom: 1px solid var(--br);
-    }
-    .cp-sec-ico {
-      width: 26px; height: 26px; border-radius: 7px;
-      background: var(--bsft); display: flex; align-items: center; justify-content: center;
-      font-size: .7rem; color: var(--ac2);
-    }
-    .cp-bio-text { font-size: .94rem; color: var(--tm); line-height: 1.9; }
-
-    /* Contact rows */
-    .cp-crow {
-      display: flex; align-items: center; gap: .7rem;
-      padding: .6rem 0; border-bottom: 1px solid var(--br);
-      font-size: .9rem; color: var(--td);
-    }
-    .cp-crow:last-child { border-bottom: none; }
-    .cp-cico {
-      width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
-      background: var(--bsft); display: flex; align-items: center; justify-content: center;
-      font-size: .82rem; color: var(--ac2);
-    }
-
-    /* Social pills */
-    .cp-soc-grid { display: flex; flex-wrap: wrap; gap: .55rem; }
-    .cp-soc-pill {
-      display: inline-flex; align-items: center; gap: .45rem;
-      padding: .45rem 1rem; border-radius: 9px;
-      font-size: .83rem; font-weight: 700; text-decoration: none;
-      transition: transform .18s, box-shadow .18s;
-    }
-    .cp-soc-pill:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
-    .cp-soc-pill.soc-ig, .cp-soc-pill.soc-fb,
-    .cp-soc-pill.soc-wa, .cp-soc-pill.soc-tk {
-      background: var(--bsft); color: var(--ac2);
-      border: 1.5px solid var(--br);
-    }
-    .cp-soc-pill.soc-ig:hover, .cp-soc-pill.soc-fb:hover,
-    .cp-soc-pill.soc-wa:hover, .cp-soc-pill.soc-tk:hover {
-      background: var(--ac); color: #fff; border-color: var(--ac);
-    }
-
-    /* Sticky booking card */
-    .cp-book-card {
-      background: #fff; border: 1px solid var(--br);
-      border-radius: var(--r); padding: 1.6rem;
-      box-shadow: var(--shm);
-      position: sticky; top: 84px;
-    }
-    .cp-price-block { text-align: center; margin-bottom: 1.4rem; }
-    .cp-price-amount {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 2.4rem; font-weight: 900; color: var(--ac2);
-      display: block; line-height: 1.1;
-    }
-    .cp-price-unit { font-size: .8rem; font-weight: 700; color: var(--tm); display: block; margin-top: .25rem; }
-    .cp-pkg-list { list-style: none; padding: 0; margin: 0 0 1.4rem; }
-    .cp-pkg-list li {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: .52rem 0; font-size: .86rem; color: var(--tm);
-      border-bottom: 1px solid var(--br);
-    }
-    .cp-pkg-list li:last-child { border-bottom: none; }
-    .pkg-n { font-weight: 700; color: var(--td); }
-    .pkg-p { font-weight: 800; color: var(--ac2); }
-    .cp-bk-btn {
-      display: flex; align-items: center; justify-content: center; gap: .55rem;
-      width: 100%; padding: .95rem 1.5rem; border-radius: var(--r);
-      background: linear-gradient(135deg, var(--ac), var(--bdk));
-      color: #fff; font-size: 1rem; font-weight: 800;
-      text-decoration: none; transition: transform .2s, box-shadow .2s;
-      box-shadow: 0 4px 20px rgba(89,103,112,.28);
-    }
-    .cp-bk-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(89,103,112,.38); color: #fff; }
-    .cp-bk-note {
-      text-align: center; font-size: .76rem; color: var(--tm); margin-top: .7rem;
-    }
-
-    /* Other coaches strip */
-    .cp-others {
-      max-width: 1040px; margin: 0 auto 2rem; padding: 0 1rem;
-    }
-    .cp-others-ttl {
-      font-family: 'Montserrat', sans-serif;
-      font-size: .95rem; font-weight: 900; color: var(--td);
-      margin-bottom: .85rem;
-      display: flex; align-items: center; gap: .45rem;
-    }
-    .cp-others-row {
-      display: flex; gap: .9rem; overflow-x: auto; padding-bottom: .4rem;
-      scrollbar-width: none;
-    }
-    .cp-others-row::-webkit-scrollbar { display: none; }
-    .cp-oth-card {
-      flex: 0 0 112px; text-align: center;
-      background: #fff; border: 1.5px solid var(--br);
-      border-radius: var(--r); padding: .9rem .6rem;
-      text-decoration: none; color: var(--td);
-      transition: transform .2s, border-color .2s, box-shadow .2s;
-      box-shadow: var(--sh);
-    }
-    .cp-oth-card:hover { transform: translateY(-3px); border-color: var(--ac); box-shadow: 0 6px 20px rgba(0,0,0,.1); color: var(--td); }
-    .cp-oth-card.is-active { border-color: var(--ac); background: linear-gradient(135deg,#fdf8f0,#fff); }
-    .cp-oth-img {
-      width: 60px; height: 60px; border-radius: 50%;
-      object-fit: cover; object-position: center top;
-      margin: 0 auto .55rem; display: block;
-      border: 2px solid var(--br);
-    }
-    .cp-oth-ph {
-      width: 60px; height: 60px; border-radius: 50%;
-      background: linear-gradient(135deg,var(--bdk),#2d3f48);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.4rem; color: var(--ac);
-      margin: 0 auto .55rem;
-    }
-    .cp-oth-name { font-size: .75rem; font-weight: 800; line-height: 1.3; }
   </style>
 </head>
 <body>
@@ -353,201 +181,107 @@
   </div>
 </nav>
 
-<!-- Breadcrumb -->
-<div class="cp-breadcrumb">
-  <a href="{{ url_for('main.index') }}"><i class="fas fa-home" style="font-size:.75rem;"></i></a>
-  <span class="sep">/</span>
-  <a href="{{ url_for('main.index') }}#coaches">{{ t('Coaches','تەمرینەرەکان','المدربون') }}</a>
-  <span class="sep">/</span>
-  <span class="cur">{{ coach.name }}</span>
-</div>
+{% set iqd = 'IQD' if lang == 'en' else 'د.ع' %}
+{% set ns = namespace(single=coach.price_per_hour) %}
+{% for n, p in coach.package_list %}{% if n == 1 %}{% set ns.single = p %}{% endif %}{% endfor %}
+{% set single_price = ns.single %}
 
 <!-- Hero -->
-<div class="cp-hero">
-  <div class="cp-avatar-wrap">
-    <div class="cp-ring"></div>
-    {% if coach.image %}
-      <img src="{{ url_for('static', filename=coach.image) }}" alt="{{ coach.name }}" class="cp-avatar-img">
-    {% else %}
-      <div class="cp-avatar-ph"><i class="fas fa-user"></i></div>
-    {% endif %}
-    <div class="cp-status-dot {{ '' if coach.status == 'available' else 'busy' }}"></div>
-  </div>
-
-  <div class="cp-name">{{ coach.name }}</div>
-
-  {% if coach.specialty %}
-  <div class="cp-specialty"><i class="fas fa-medal me-1"></i>{{ coach.specialty }}</div>
-  {% endif %}
-
-  {% if coach.instagram or coach.facebook or coach.whatsapp or coach.tiktok %}
-  <div class="cp-socials">
-    {% if coach.instagram %}
-    <a href="{{ coach.instagram }}" target="_blank" rel="noopener" class="soc-btn soc-ig" title="Instagram">
-      <i class="fab fa-instagram"></i>
-    </a>
-    {% endif %}
-    {% if coach.facebook %}
-    <a href="{{ coach.facebook }}" target="_blank" rel="noopener" class="soc-btn soc-fb" title="Facebook">
-      <i class="fab fa-facebook-f"></i>
-    </a>
-    {% endif %}
-    {% if coach.whatsapp %}
-    <a href="https://wa.me/{{ coach.whatsapp | replace('+','') | replace(' ','') }}" target="_blank" rel="noopener" class="soc-btn soc-wa" title="WhatsApp">
-      <i class="fab fa-whatsapp"></i>
-    </a>
-    {% endif %}
-    {% if coach.tiktok %}
-    <a href="{{ coach.tiktok }}" target="_blank" rel="noopener" class="soc-btn soc-tk" title="TikTok">
-      <i class="fab fa-tiktok"></i>
-    </a>
-    {% endif %}
-  </div>
-  {% endif %}
-</div>
-
-<!-- Body -->
-<div class="cp-body">
-  <div class="cp-layout">
-
-    <!-- Left: info column -->
-    <div class="cp-left">
-
-      <!-- Stat chips -->
-      <div class="cp-chips">
-        <div class="cp-chip gold">
-          <div class="cp-chip-ico"><i class="fas fa-tag"></i></div>
-          {{ '{:,.0f}'.format(coach.price_per_hour) }} IQD / {{ t('hr','کاتژمێر','ساعة') }}
-        </div>
-        <div class="cp-chip {% if coach.status == 'available' %}green{% endif %}">
-          <div class="cp-chip-ico" style="{% if coach.status == 'available' %}background:#dcfce7;color:#16a34a;{% else %}background:#fef9c3;color:#92400e;{% endif %}">
-            <i class="fas {% if coach.status == 'available' %}fa-circle{% else %}fa-clock{% endif %}" style="font-size:{% if coach.status == 'available' %}5px{% else %}.7rem{% endif %};"></i>
-          </div>
-          {% if coach.status == 'available' %}{{ t('Available','بەردەستە','متاح') }}{% else %}{{ t('Busy','بەکارە','مشغول') }}{% endif %}
-        </div>
-        {% if coach.specialty %}
-        <div class="cp-chip">
-          <div class="cp-chip-ico"><i class="fas fa-medal"></i></div>
-          {{ coach.specialty }}
-        </div>
+<header class="cp-hero">
+  <div class="cp-hero-in">
+    <div class="cp-photo-wrap cp-reveal">
+      <div class="cp-photo">
+        {% if coach.image %}
+          <img src="{{ url_for('static', filename=coach.image) }}" alt="{{ coach.name }}">
+        {% else %}
+          <div class="ph"><i class="fas fa-user"></i></div>
         {% endif %}
+        <span class="cp-status {{ coach.status }}"><i></i>
+          {% if coach.status == 'available' %}{{ t('Available now','ئێستا بەردەستە','متاح الآن') }}{% else %}{{ t('Coming soon','بەمزوانە','قريباً') }}{% endif %}
+        </span>
+      </div>
+    </div>
+
+    <div class="cp-reveal" style="transition-delay:.1s">
+      <div class="cp-crumb">
+        <a href="{{ url_for('main.index') }}"><i class="fas fa-home"></i></a> /
+        <a href="{{ url_for('main.index') }}#coaches">{{ t('Coaches','ڕاهێنەرەکان','المدربون') }}</a> / {{ coach.name }}
+      </div>
+      <div class="cp-eyebrow">{{ coach.specialty or t('Padel Coach','ڕاهێنەری پادڵ','مدرب بادل') }}</div>
+      <h1 class="cp-name">{{ coach.name }}</h1>
+      {% if coach.bio %}{% set first = coach.bio.split('. ')[0] %}<p class="cp-lead" dir="auto">{{ first }}{{ '.' if not first.endswith(('.', '!', '؟', '?')) }}</p>{% endif %}
+
+      <div class="cp-facts">
+        <div class="cp-fact"><div class="k">{{ t('From','لە','ابتداءً من') }}</div>
+          <div class="v">{{ '{:,.0f}'.format(coach.min_session_price) }} <small>{{ iqd }} / {{ t('session','دانیشتن','جلسة') }}</small></div></div>
+        <div class="cp-fact"><div class="k">{{ t('Packages','پاکێجەکان','الباقات') }}</div>
+          <div class="v">{{ coach.package_list | length }} <small>{{ t('options','هەڵبژاردە','خيارات') }}</small></div></div>
       </div>
 
-      <!-- Bio -->
-      {% if coach.bio %}
-      <div class="cp-section">
-        <div class="cp-sec-hdr">
-          <div class="cp-sec-ico"><i class="fas fa-user-tie"></i></div>
-          {{ t('About','دەربارەی تەمرینەر','نبذة عن المدرب') }}
-        </div>
-        <div class="cp-bio-text">{{ coach.bio }}</div>
-      </div>
-      {% endif %}
-
-      <!-- Contact -->
-      {% if coach.phone or coach.whatsapp %}
-      <div class="cp-section">
-        <div class="cp-sec-hdr">
-          <div class="cp-sec-ico"><i class="fas fa-address-card"></i></div>
-          {{ t('Contact','پەیوەندی','التواصل') }}
-        </div>
-        {% if coach.phone %}
-        <div class="cp-crow">
-          <div class="cp-cico"><i class="fas fa-phone"></i></div>
-          <span>{{ coach.phone }}</span>
-        </div>
-        {% endif %}
+      <div class="cp-actions">
+        <a href="{{ url_for('main.coach_book', coach_id=coach.id) }}" class="cp-btn main"><i class="fas fa-calendar-plus"></i> {{ t('Book a session','دانیشتن بگرە','احجز جلسة') }}</a>
         {% if coach.whatsapp %}
-        <div class="cp-crow">
-          <div class="cp-cico" style="background:#dcfce7;color:#16a34a;"><i class="fab fa-whatsapp"></i></div>
-          <a href="https://wa.me/{{ coach.whatsapp|replace('+','')|replace(' ','') }}" target="_blank"
-             style="color:inherit;text-decoration:none;font-weight:700;">{{ coach.whatsapp }}</a>
+        <a href="https://wa.me/{{ coach.whatsapp | replace('+','') | replace(' ','') }}" target="_blank" rel="noopener" class="cp-btn wa"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+        {% endif %}
+        {% if coach.instagram or coach.facebook or coach.tiktok %}
+        <div class="cp-soc">
+          {% if coach.instagram %}<a href="{{ coach.instagram }}" target="_blank" rel="noopener" title="Instagram"><i class="fab fa-instagram"></i></a>{% endif %}
+          {% if coach.facebook %}<a href="{{ coach.facebook }}" target="_blank" rel="noopener" title="Facebook"><i class="fab fa-facebook-f"></i></a>{% endif %}
+          {% if coach.tiktok %}<a href="{{ coach.tiktok }}" target="_blank" rel="noopener" title="TikTok"><i class="fab fa-tiktok"></i></a>{% endif %}
         </div>
         {% endif %}
       </div>
-      {% endif %}
+    </div>
+  </div>
+</header>
 
-      <!-- Socials -->
-      {% if coach.instagram or coach.facebook or coach.tiktok %}
-      <div class="cp-section">
-        <div class="cp-sec-hdr">
-          <div class="cp-sec-ico"><i class="fas fa-share-alt"></i></div>
-          {{ t('Follow','شوێن پێکەوتن','تابعنا') }}
-        </div>
-        <div class="cp-soc-grid">
-          {% if coach.instagram %}
-          <a href="{{ coach.instagram }}" target="_blank" rel="noopener" class="cp-soc-pill soc-ig">
-            <i class="fab fa-instagram"></i> Instagram
-          </a>
-          {% endif %}
-          {% if coach.facebook %}
-          <a href="{{ coach.facebook }}" target="_blank" rel="noopener" class="cp-soc-pill soc-fb">
-            <i class="fab fa-facebook-f"></i> Facebook
-          </a>
-          {% endif %}
-          {% if coach.tiktok %}
-          <a href="{{ coach.tiktok }}" target="_blank" rel="noopener" class="cp-soc-pill soc-tk">
-            <i class="fab fa-tiktok"></i> TikTok
-          </a>
-          {% endif %}
-        </div>
-      </div>
-      {% endif %}
+<!-- About + packages -->
+<main class="cp-body">
+  <section class="cp-card cp-reveal">
+    <h2><i class="fas fa-user-tie"></i> {{ t('About','دەربارە','نبذة') }} {{ coach.name }}</h2>
+    {% if coach.bio %}<p class="cp-bio" dir="auto">{{ coach.bio }}</p>
+    {% else %}<p class="cp-bio">{{ t('Private and small-group padel training at Z Padel, Duhok.','ڕاهێنانی تایبەت و گروپی بچووکی پادڵ لە Z Padel، دهۆک.','تدريب بادل خاص ولمجموعات صغيرة في Z Padel، دهوك.') }}</p>{% endif %}
+    {% if coach.phone or coach.whatsapp %}
+    <div class="cp-contact">
+      {% if coach.phone %}<a href="tel:{{ coach.phone | replace(' ','') }}"><i class="fas fa-phone"></i><span dir="ltr">{{ coach.phone }}</span></a>{% endif %}
+      {% if coach.whatsapp %}<a href="https://wa.me/{{ coach.whatsapp | replace('+','') | replace(' ','') }}" target="_blank" rel="noopener"><i class="fab fa-whatsapp" style="color:#16a34a;"></i><span dir="ltr">{{ coach.whatsapp }}</span></a>{% endif %}
+    </div>
+    {% endif %}
+  </section>
 
-    </div><!-- /cp-left -->
-
-    <!-- Right: sticky booking card -->
-    <div class="cp-right">
-      <div class="cp-book-card">
-        <div class="cp-price-block">
-          <span class="cp-price-amount">{{ '{:,.0f}'.format(coach.price_per_hour) }}</span>
-          <span class="cp-price-unit">IQD / {{ t('hour','کاتژمێر','ساعة') }}</span>
-        </div>
-
-        <ul class="cp-pkg-list">
-          {% for n, price in coach.package_list %}
-          <li>
-            <span class="pkg-n">{% if n == 1 %}{{ t('1 Session','١ دانیشتن','جلسة واحدة') }}{% else %}{{ n }} {{ t('Sessions','دانیشتن','جلسات' if n <= 10 else 'جلسة') }}{% endif %}</span>
-            <span class="pkg-p">{{ '{:,.0f}'.format(price) }} IQD</span>
-          </li>
-          {% endfor %}
-        </ul>
-
-        <a href="{{ url_for('main.coach_book', coach_id=coach.id) }}" class="cp-bk-btn">
-          <i class="fas fa-calendar-plus"></i>
-          {{ t('Book a Session','دانیشتن بووک بکە','احجز جلسة') }}
-        </a>
-        <div class="cp-bk-note">
-          <i class="fas fa-shield-alt" style="color:var(--ac2);"></i>
-          {{ t('Flexible scheduling · No hidden fees','خولی نەرم · بەدوون نرخی شاراوە','جدول مرن · بدون رسوم مخفية') }}
-        </div>
-      </div>
-    </div><!-- /cp-right -->
-
-  </div><!-- /cp-layout -->
-</div><!-- /cp-body -->
+  <section class="cp-card cp-reveal" style="transition-delay:.1s" id="packages">
+    <h2><i class="fas fa-layer-group"></i> {{ t('Training packages','پاکێجەکانی ڕاهێنان','باقات التدريب') }}</h2>
+    <div class="cp-pkgs">
+      {% for n, price in coach.package_list %}
+      {% set save = (single_price * n - price) if single_price else 0 %}
+      <a class="cp-pkg {{ 'best' if n == coach.best_value_sessions }}" href="{{ url_for('main.coach_book', coach_id=coach.id) }}?sessions={{ n }}">
+        {% if n == coach.best_value_sessions %}<span class="badge-best">{{ t('Best value','باشترین نرخ','أفضل قيمة') }}</span>{% endif %}
+        <div class="n"><b>{{ n }}</b>{% if n == 1 %}{{ t('session','دانیشتن','جلسة') }}{% else %}{{ t('sessions','دانیشتن','جلسات' if n <= 10 else 'جلسة') }}{% endif %}</div>
+        <div class="price">{{ '{:,.0f}'.format(price) }} <small>{{ iqd }}</small></div>
+        {% if n > 1 %}<div class="per">{{ '{:,.0f}'.format(price / n) }} {{ iqd }} / {{ t('session','دانیشتن','جلسة') }}</div>{% endif %}
+        {% if save > 0 %}<span class="save">{{ t('Save','پاشەکەوت','وفّر') }} {{ '{:,.0f}'.format(save) }} {{ iqd }}</span>{% endif %}
+        <span class="go"><i class="fas fa-arrow-{{ 'right' if lang == 'en' else 'left' }}"></i></span>
+      </a>
+      {% endfor %}
+    </div>
+    <div class="cp-note"><i class="fas fa-shield-halved" style="color:var(--ac2);"></i>
+      {{ t('Pick a package to book. Our team confirms the time with you.','پاکێجێک هەڵبژێرە. تیمەکەمان کاتەکەت لەگەڵ ڕێک دەخات.','اختر باقة للحجز، وسيتواصل معك فريقنا لتحديد الوقت.') }}</div>
+  </section>
+</main>
 
 <!-- Other coaches -->
 {% if all_coaches|length > 1 %}
-<div class="cp-others">
-  <div class="cp-others-ttl">
-    <i class="fas fa-users" style="color:var(--ac2);"></i>
-    {{ t('Other Coaches','تەمرینەرەکانی تر','مدربون آخرون') }}
-  </div>
-  <div class="cp-others-row">
+<section class="cp-others cp-reveal">
+  <h3>{{ t('Our coaches','ڕاهێنەرەکانمان','مدربونا') }}</h3>
+  <div class="cp-oth-row">
     {% for c in all_coaches %}
-    <a href="{{ url_for('main.coach_profile', coach_id=c.id) }}"
-       class="cp-oth-card {% if c.id == coach.id %}is-active{% endif %}">
-      {% if c.image %}
-        <img src="{{ url_for('static', filename=c.image) }}" class="cp-oth-img" alt="{{ c.name }}">
-      {% else %}
-        <div class="cp-oth-ph"><i class="fas fa-user"></i></div>
-      {% endif %}
-      <div class="cp-oth-name">{{ c.name }}</div>
+    <a href="{{ url_for('main.coach_profile', coach_id=c.id) }}" class="cp-oth {% if c.id == coach.id %}is-active{% endif %}">
+      {% if c.image %}<img src="{{ url_for('static', filename=c.image) }}" alt="{{ c.name }}" loading="lazy">{% endif %}
+      <span>{{ c.name }}</span>
     </a>
     {% endfor %}
   </div>
-</div>
+</section>
 {% endif %}
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -576,21 +310,15 @@ document.addEventListener('click', function(e) {
   setTimeout(() => r.remove(), 600);
 });
 
-/* Scroll reveal for profile sections */
-const _rv = new IntersectionObserver((entries) => {
-  entries.forEach((e, i) => {
-    if (e.isIntersecting) {
-      setTimeout(() => { e.target.style.opacity='1'; e.target.style.transform='translateY(0)'; }, i*70);
-      _rv.unobserve(e.target);
-    }
-  });
-}, { threshold: 0.08 });
-document.querySelectorAll('.profile-card, .coach-card-real, .slot-item').forEach(el => {
-  if (el.getBoundingClientRect().top > window.innerHeight * 0.88) {
-    el.style.cssText += 'opacity:0;transform:translateY(22px);transition:opacity 0.45s ease,transform 0.45s ease;';
-    _rv.observe(el);
-  }
-});
+/* Reveal sections as they scroll into view */
+(function () {
+  var els = document.querySelectorAll('.cp-reveal');
+  if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  els.forEach(function (e) { io.observe(e); });
+})();
 </script>
 <style>@keyframes _rpl { to { transform: scale(4); opacity: 0; } }</style>
 </body>

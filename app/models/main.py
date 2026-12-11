@@ -211,6 +211,18 @@ class Coach(db.Model):
             return own
         return [(n, round((self.price_per_hour or 0) * m)) for n, m in self.DEFAULT_PACKAGE_MULTIPLIERS]
 
+    @property
+    def min_session_price(self):
+        """Lowest price per session across the packages (e.g. 10 for 350,000 -> 35,000)."""
+        per = [p / n for n, p in self.package_list if n]
+        return round(min(per)) if per else round(self.price_per_hour or 0)
+
+    @property
+    def best_value_sessions(self):
+        """Session count of the package with the lowest price per session (None if only one package)."""
+        pkgs = [(p / n, -n, n) for n, p in self.package_list if n]
+        return min(pkgs)[2] if len(pkgs) > 1 else None
+
 # ═══════════════════════════════════════════
 # TRAINING REQUEST
 # ═══════════════════════════════════════════
