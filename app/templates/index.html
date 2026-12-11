@@ -738,7 +738,7 @@
           <div class="zc-role">{{ coach.specialty or t('Padel Coach','ڕاهێنەری پادڵ','مدرب بادل') }}</div>
           <div class="zc-name">{{ coach.name }}</div>
           <div class="zc-meta">
-            <span>{{ t('From','لە','ابتداءً من') }} <strong>{{ '{:,.0f}'.format(coach.min_session_price) }}</strong> {{ 'IQD' if lang == 'en' else 'د.ع' }} / {{ t('session','دانیشتن','جلسة') }}</span>
+            <span>{{ t('1 session','١ دانیشتن','جلسة واحدة') }} · <strong>{{ '{:,.0f}'.format(coach.single_session_price) }}</strong> {{ 'IQD' if lang == 'en' else 'د.ع' }}</span>
             <span class="zc-go"><i class="fas fa-arrow-{{ 'right' if lang == 'en' else 'left' }}"></i></span>
           </div>
         </div>

@@ -212,8 +212,8 @@
       {% if coach.bio %}{% set first = coach.bio.split('. ')[0] %}<p class="cp-lead" dir="auto">{{ first }}{{ '.' if not first.endswith(('.', '!', '؟', '?')) }}</p>{% endif %}
 
       <div class="cp-facts">
-        <div class="cp-fact"><div class="k">{{ t('From','لە','ابتداءً من') }}</div>
-          <div class="v">{{ '{:,.0f}'.format(coach.min_session_price) }} <small>{{ iqd }} / {{ t('session','دانیشتن','جلسة') }}</small></div></div>
+        <div class="cp-fact"><div class="k">{{ t('1 session','١ دانیشتن','جلسة واحدة') }}</div>
+          <div class="v">{{ '{:,.0f}'.format(coach.single_session_price) }} <small>{{ iqd }}</small></div></div>
         <div class="cp-fact"><div class="k">{{ t('Packages','پاکێجەکان','الباقات') }}</div>
           <div class="v">{{ coach.package_list | length }} <small>{{ t('options','هەڵبژاردە','خيارات') }}</small></div></div>
       </div>
@@ -258,7 +258,6 @@
         {% if n == coach.best_value_sessions %}<span class="badge-best">{{ t('Best value','باشترین نرخ','أفضل قيمة') }}</span>{% endif %}
         <div class="n"><b>{{ n }}</b>{% if n == 1 %}{{ t('session','دانیشتن','جلسة') }}{% else %}{{ t('sessions','دانیشتن','جلسات' if n <= 10 else 'جلسة') }}{% endif %}</div>
         <div class="price">{{ '{:,.0f}'.format(price) }} <small>{{ iqd }}</small></div>
-        {% if n > 1 %}<div class="per">{{ '{:,.0f}'.format(price / n) }} {{ iqd }} / {{ t('session','دانیشتن','جلسة') }}</div>{% endif %}
         {% if save > 0 %}<span class="save">{{ t('Save','پاشەکەوت','وفّر') }} {{ '{:,.0f}'.format(save) }} {{ iqd }}</span>{% endif %}
         <span class="go"><i class="fas fa-arrow-{{ 'right' if lang == 'en' else 'left' }}"></i></span>
       </a>
